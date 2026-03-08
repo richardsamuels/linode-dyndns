@@ -43,7 +43,7 @@ func loadConfig() (config, error) {
 		errs = append(errs, "DYNDNS_FOR_LINODE_PASSWORD is required")
 	}
 
-	cfg.Host = "0.0.0.0"
+	cfg.Host = ""
 	if h := os.Getenv("DYNDNS_FOR_LINODE_BIND_ADDRESS"); h != "" {
 		if net.ParseIP(h) == nil {
 			errs = append(errs, fmt.Sprintf("DYNDNS_FOR_LINODE_BIND_ADDRESS must be a valid IP address, got %q", h))
