@@ -3,7 +3,8 @@ Use 1–3 short bullets per section. Remove comments. Omit secrets, logs, and ti
 
 ## What & Why
 
-<!-- State the problem, before → after, and any non-obvious tradeoff. Cite relevant issues. -->
+<!-- State the main problem, before → after, and key tradeoff. Link relevant issues.
+Omit incidental edits unless they affect behavior, risk, or release decisions. -->
 
 ## Validation
 
