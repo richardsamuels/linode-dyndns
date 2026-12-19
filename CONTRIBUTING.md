@@ -19,4 +19,5 @@ release branch or release PR.
 The first release is `v1.0.0`. After that, the highest applicable bump wins.
 Performance improvements (`perf:`) get a patch release. Routine changes such as
 `docs:`, `ci:`, and `chore:` alone skip a release unless marked as breaking.
-The container workflow publishes independently on every push to `master`.
+The container workflow skips PRs and pushes that change only Markdown or files
+under `docs/`. Other pushes to `master` publish an image independently of releases.
