@@ -4,7 +4,8 @@ Use 1–3 short bullets per section. Remove comments. Omit secrets, logs, and ti
 ## What & Why
 
 <!-- State the main problem, before → after, and key tradeoff. Link relevant issues.
-Omit incidental edits unless they affect behavior, risk, or release decisions. -->
+If present, group incidental edits in one final "Also" bullet. Name the file or
+symbol and what changed so the squash commit is searchable. -->
 
 ## Validation
 
