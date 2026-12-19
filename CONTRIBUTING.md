@@ -23,7 +23,3 @@ On each push to `master`, [semantic-release](https://semantic-release.gitbook.io
 reads the commits since the last release. It automatically creates a version tag
 and a GitHub release with generated notes when a release is due. There is no
 release branch or release PR.
-
-The first release is `v1.0.0`. After that, the highest applicable bump wins.
-Performance improvements (`perf:`) get a patch release. Routine changes such as
-`docs:`, `ci:`, and `chore:` alone skip a release unless marked as breaking.
