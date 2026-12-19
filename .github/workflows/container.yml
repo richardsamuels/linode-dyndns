@@ -2,8 +2,18 @@ name: Container
 
 on:
   pull_request:
+    paths: &container_paths
+      - '**/*.go'
+      - go.mod
+      - go.sum
+      - Dockerfile
+      - .dockerignore
+      - Makefile
+      - '.github/release/**'
+      - '.github/workflows/**'
   push:
     branches: [master]
+    paths: *container_paths
 
 permissions:
   contents: read
