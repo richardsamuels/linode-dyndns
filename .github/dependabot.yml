@@ -18,3 +18,9 @@ updates:
       prefix: "chore(deps)"
     schedule:
       interval: weekly
+  - package-ecosystem: npm
+    directory: "/.github/release"
+    commit-message:
+      prefix: "chore(deps)"
+    schedule:
+      interval: weekly
