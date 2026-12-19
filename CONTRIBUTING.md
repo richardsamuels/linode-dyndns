@@ -10,8 +10,9 @@ the description, including via CLI or API. The description becomes the squash co
 Squash and merge with the suggested title intact. Individual commits on the branch can be work in progress.
 
 Container builds depend on changed files. Changes to Go files, `go.mod`, `go.sum`,
-`Dockerfile`, `.dockerignore`, or `Makefile` trigger a PR build and publish an image
-when merged into `master`. Keep both path lists in
+`Dockerfile`, `.dockerignore`, `Makefile`, or any file under `.github/release/` or
+`.github/workflows/` trigger a PR build and publish an image when merged into
+`master`. Keep both path lists in
 [the container workflow](.github/workflows/container.yml) in sync with build inputs.
 
 - `fix: reject invalid hostnames` requests a patch release.

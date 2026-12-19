@@ -2,10 +2,26 @@ name: Container
 
 on:
   pull_request:
-    paths: ['**/*.go', 'go.mod', 'go.sum', 'Dockerfile', '.dockerignore', 'Makefile']
+    paths:
+      - '**/*.go'
+      - go.mod
+      - go.sum
+      - Dockerfile
+      - .dockerignore
+      - Makefile
+      - '.github/release/**'
+      - '.github/workflows/**'
   push:
     branches: [master]
-    paths: ['**/*.go', 'go.mod', 'go.sum', 'Dockerfile', '.dockerignore', 'Makefile']
+    paths:
+      - '**/*.go'
+      - go.mod
+      - go.sum
+      - Dockerfile
+      - .dockerignore
+      - Makefile
+      - '.github/release/**'
+      - '.github/workflows/**'
 
 permissions:
   contents: read
