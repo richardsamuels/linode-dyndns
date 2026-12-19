@@ -21,17 +21,7 @@ spec:
     spec:
       containers:
         - name: linode-dyndns
-          image: golang:1.26.0-alpine3.23
-          command: ["/bin/sh", "-c"]
-          args:
-            - |
-              set -e
-              apk add --no-cache git
-              git clone https://github.com/richardsamuels/linode-dyndns.git /app
-              cd /app
-              go build -o linode-dyndns .
-              go test ./...
-              exec ./linode-dyndns
+          image: ghcr.io/richardsamuels/linode-dyndns:latest
           ports:
             - containerPort: 8080
           env:

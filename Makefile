@@ -1,6 +1,11 @@
-IMAGE_NAME := linode-dyndns
-IMAGE_TAG := latest
+DOCKER ?= docker
+IMAGE_NAME ?= linode-dyndns
+IMAGE_TAG ?= latest
+IMAGE := $(IMAGE_NAME):$(IMAGE_TAG)
 
-.PHONY: build
+.PHONY: build test
 build:
-	docker build -t $(IMAGE_NAME):$(IMAGE_TAG) .
+	$(DOCKER) build -t $(IMAGE) .
+
+test:
+	CGO_ENABLED=0 go test ./...
