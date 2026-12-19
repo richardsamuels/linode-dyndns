@@ -9,14 +9,6 @@ Follow the [PR template](.github/pull_request_template.md) when writing or updat
 the description, including via CLI or API. The description becomes the squash commit body.
 Squash and merge with the suggested title intact. Individual commits on the branch can be work in progress.
 
-## Container builds
-
-The [container workflow](.github/workflows/container.yml) uses one shared path
-filter for PR builds and publishing on `master`. It covers Go files, `go.mod`,
-`go.sum`, `Dockerfile`, `.dockerignore`, `Makefile`, and all files under
-`.github/release/` and `.github/workflows/`.
-
-
 ## Conventional Commits
 
 - `fix: reject invalid hostnames` requests a patch release.
