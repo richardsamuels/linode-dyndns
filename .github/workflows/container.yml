@@ -2,10 +2,8 @@ name: Container
 
 on:
   pull_request:
-    paths-ignore: ['**.md', 'docs/**']
   push:
     branches: [master]
-    paths-ignore: ['**.md', 'docs/**']
 
 permissions:
   contents: read
