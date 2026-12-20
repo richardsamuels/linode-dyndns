@@ -9,6 +9,7 @@ on:
       - Dockerfile
       - .dockerignore
       - Makefile
+      - '.github/container/**'
       - '.github/release/**'
       - '.github/workflows/**'
   push:
@@ -26,11 +27,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - run: node --test .github/container/publish.test.mjs
       - run: make build
 
   publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    concurrency:
+      group: container-publish-master
+      queue: max
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: write
@@ -38,16 +44,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: make build
+          fetch-depth: 0
+      - run: make build BUILD_FLAGS="--label org.opencontainers.image.revision=$GITHUB_SHA"
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish to GHCR
-        run: |
-          image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker tag linode-dyndns:latest "$image:sha-$GITHUB_SHA"
-          docker tag linode-dyndns:latest "$image:latest"
-          docker push "$image:sha-$GITHUB_SHA"
-          docker push "$image:latest"
+        run: node .github/container/publish.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
