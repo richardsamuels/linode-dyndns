@@ -13,15 +13,27 @@ import (
 	"golang.org/x/oauth2"
 )
 
+// DNS case equivalence applies only to ASCII letters.
+func dnsName(name string) string {
+	return strings.Map(func(c rune) rune {
+		if c >= 'A' && c <= 'Z' {
+			return c + 'a' - 'A'
+		}
+		return c
+	}, name)
+}
+
 // Prefer the longest zone on a label boundary. The apex has an empty name.
 func findDomain(hostname string, domains []linodego.Domain) (name string, domainID int, found bool) {
+	hostname = dnsName(hostname)
 	longest := 0
 	for _, d := range domains {
 		if len(d.Domain) <= longest {
 			continue
 		}
-		prefix, subdomain := strings.CutSuffix(hostname, "."+d.Domain)
-		if hostname == d.Domain {
+		zone := dnsName(d.Domain)
+		prefix, subdomain := strings.CutSuffix(hostname, "."+zone)
+		if hostname == zone {
 			prefix = ""
 		} else if !subdomain {
 			continue
@@ -100,7 +112,7 @@ func (b *updateBatch) update(ctx context.Context, req UpdateRecord) (string, int
 	target := req.IP.String()
 	var matches, recordID int
 	for _, r := range records {
-		if r.Name != name || r.Type != kind {
+		if r.Type != kind || dnsName(r.Name) != name {
 			continue
 		}
 		if req.IP.Equal(net.ParseIP(r.Target)) {

@@ -128,9 +128,9 @@ func TestDuplicateAndSelection(t *testing.T) {
 	s := scripted(t, step{list, "", 200, zones}, step{records, "", 200, empty},
 		step{create, `{"type":"A","name":"","target":"192.0.2.1"}`, 200, `{"id":7}`},
 		step{records, "", 200, `{"data":[{"id":7,"type":"A","name":"","target":"192.0.2.1"}]}`},
-		step{"GET /v4/domains/2/records", "", 200, `{"data":[{"id":9,"type":"A","name":"a","target":"192.0.2.2","ttl_sec":300}]}`},
+		step{"GET /v4/domains/2/records", "", 200, `{"data":[{"id":9,"type":"A","name":"A","target":"192.0.2.2","ttl_sec":300}]}`},
 		step{"PUT /v4/domains/2/records/9", `{"target":"192.0.2.1"}`, 200, `{"id":9}`})
-	check(t, s, "POST", "hostname=example.org,%20example.org,a.sub.example.org&hostname=bad&myip=::ffff:192.0.2.1&myip=bad", 200, "good 192.0.2.1\nnochg 192.0.2.1\ngood 192.0.2.1")
+	check(t, s, "POST", "hostname=example.org,%20example.org,a.SUB.example.org&hostname=bad&myip=::ffff:192.0.2.1&myip=bad", 200, "good 192.0.2.1\nnochg 192.0.2.1\ngood 192.0.2.1")
 }
 
 func TestMembership(t *testing.T) {
@@ -141,6 +141,12 @@ func TestMembership(t *testing.T) {
 }
 
 func TestProviderFailure(t *testing.T) {
+	t.Run("mixed case stale duplicate", func(t *testing.T) {
+		s := scripted(t, step{list, "", 200, zones}, step{records, "", 200, empty},
+			step{create, `{"type":"A","name":"x","target":"127.0.0.1"}`, 503, `{"errors":[]}`},
+			step{records, "", 200, empty})
+		check(t, s, "GET", "hostname=x.example.org,X.example.org", 500, "dnserr\ndnserr")
+	})
 	for _, code := range []int{401, 403, 503, 307, 400} {
 		t.Run(fmt.Sprint(code), func(t *testing.T) {
 			reply := `{"errors":[{"reason":"secret-pass secret-token"}]}`
