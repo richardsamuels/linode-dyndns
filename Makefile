@@ -5,7 +5,7 @@ IMAGE := $(IMAGE_NAME):$(IMAGE_TAG)
 
 .PHONY: build test
 build:
-	$(DOCKER) build -t $(IMAGE) .
+	$(DOCKER) build $(BUILD_FLAGS) -t $(IMAGE) .
 
 test:
 	CGO_ENABLED=0 go test ./...
