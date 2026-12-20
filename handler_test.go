@@ -119,7 +119,7 @@ func check(t *testing.T, s *httptest.Server, method, query string, status int, b
 func TestValidation(t *testing.T) {
 	s := scripted(t)
 	check(t, s, "GET", "hostname=%zz", 401, "badauth")
-	for _, q := range []string{"", "bare", ".example.org", "a..example.org", "example.org,", "example.org,.example.org", "example.org&myip=%zz", "example.org&bad=%", "example.org&myip=x", "example.org;ignored", strings.Repeat("example.org,", maxHosts) + "example.org"} {
+	for _, q := range []string{"", "bare", ".example.org", "a..example.org", "example.org,", "example.org,.example.org", "example.org&myip=%zz", "example.org&bad=%", "example.org&myip=x", "example.org;ignored"} {
 		check(t, s, "GET", "hostname="+q, 400, "notfqdn")
 	}
 }
@@ -223,4 +223,10 @@ func TestCancellation(t *testing.T) {
 	if calls.Load() != 2 {
 		t.Error("extra provider call after cancellation")
 	}
+}
+
+func TestBatchOverTwentyHosts(t *testing.T) {
+	s := scripted(t, step{list, "", 200, zones})
+	hosts := strings.Repeat("missing.test,", 20) + "missing.test"
+	check(t, s, "GET", "hostname="+hosts, 404, strings.Repeat("nohost\n", 20)+"nohost")
 }

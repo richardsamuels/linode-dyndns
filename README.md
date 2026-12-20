@@ -25,7 +25,7 @@ Behind a proxy always send `myip`. Missing or empty values use the direct
 peer and ignore forwarded headers. IPv4 and mapped IPv4 select A, IPv6 selects
 AAAA. The first value of each query parameter wins.
 
-- Send up to 20 comma-separated names. Malformed query encoding, invalid IPs,
+- Send comma-separated names. Malformed query encoding, invalid IPs,
   leading or interior empty labels and invalid batches return 400 `notfqdn`
   before any provider call. Names match without regard to ASCII case. Zone apex names work.
   A final dot yields `nohost`.

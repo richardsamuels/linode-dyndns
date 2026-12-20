@@ -14,10 +14,7 @@ import (
 	"github.com/linode/linodego"
 )
 
-const (
-	maxHosts     = 20
-	batchTimeout = 30 * time.Second
-)
+const batchTimeout = 30 * time.Second
 
 // UpdateRecord holds validated update parameters.
 type UpdateRecord struct {
@@ -47,9 +44,6 @@ func parseUpdateRequest(hostname, myip, remoteAddr string) (UpdateRecord, string
 // parseUpdateRequests splits a comma-separated hostname string and validates each entry.
 // Returns a slice of UpdateRecords or a DynDNS error string on the first invalid entry.
 func parseUpdateRequests(hostname, myip, remoteAddr string) ([]UpdateRecord, string) {
-	if strings.Count(hostname, ",") >= maxHosts {
-		return nil, "notfqdn"
-	}
 	hostnames := strings.Split(hostname, ",")
 	records := make([]UpdateRecord, 0, len(hostnames))
 	for _, h := range hostnames {
