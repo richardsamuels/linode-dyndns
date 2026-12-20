@@ -15,13 +15,13 @@ after(() => {
 })
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 git('init', '-q', '-b', 'master')
-const [A, B, C] = ['A', 'B', 'C'].map(name => {
+const [parent, A, B, C] = ['parent', 'A', 'B', 'C'].map(name => {
   git('-c', 'user.name=test', '-c', 'user.email=test@example.org', 'commit', '--allow-empty', '-qm', name)
   return git('rev-parse', 'HEAD')
 })
 
 function registry() {
-  const tags = {}
+  const tags = { latest: 'old' }
   const labels = {}
   const writes = []
   const digest = body => 'sha256:' + createHash('sha256').update(body).digest('hex')
@@ -38,7 +38,9 @@ function registry() {
       return new Response(null, { status: 201 })
     }
     if (state.denied === tag) return new Response(null, { status: 403 })
-    if (!tags[tag]) return Response.json({ errors: [{ code: 'MANIFEST_UNKNOWN' }] }, { status: 404 })
+    if (!tags[tag] || (state.hidden === tag && !options.method)) {
+      return Response.json({ errors: [{ code: 'MANIFEST_UNKNOWN' }] }, { status: 404 })
+    }
     return new Response(tags[tag], { headers: { 'docker-content-digest': digest(tags[tag]) } })
   }
   function send(sha) {
@@ -53,7 +55,7 @@ function registry() {
         return JSON.stringify({ 'org.opencontainers.image.revision': labels[ref.split('@')[1]] })
       } else assert(['tag', 'pull'].includes(command))
     }
-    return publish({ GITHUB_SHA: sha, GITHUB_REPOSITORY: 'test/example' }, request, docker, [A, B])
+    return publish({ GITHUB_SHA: sha, GITHUB_REPOSITORY: 'test/example' }, request, docker, { digest: digest('old'), sha: parent })
   }
   return state
 }
@@ -81,16 +83,21 @@ test('denied lookup never authorizes a write to that tag', async () => {
   }
 })
 
-test('legacy bootstrap requires exactly one matching master digest', async () => {
-  const { send, tags } = registry()
+test('only the verified legacy manifest can bootstrap promotion', async () => {
+  const { send, tags, writes } = registry()
+  tags.latest = 'unknown'
+  await assert.rejects(send(C), /Unknown latest/)
+  assert.deepEqual(writes, ['sha-' + C])
   tags.latest = 'old'
-  await assert.rejects(send(C), /legacy/)
-  tags['sha-' + A] = tags['sha-' + B] = 'old'
-  await assert.rejects(send(C), /legacy/)
-  assert.equal(tags.latest, 'old')
-  delete tags['sha-' + B]
   await send(C)
   assert.equal(tags.latest, C)
+})
+
+test('missing latest never authorizes promotion', async () => {
+  const { send, tags, writes } = registry()
+  delete tags.latest
+  await assert.rejects(send(A), /latest: 404/)
+  assert.deepEqual(writes, ['sha-' + A])
 })
 
 test('retry before or after PUT reuses the published digest', async () => {
@@ -111,4 +118,17 @@ test('detects incorrect promotion and mismatched existing SHA tag', async () => 
   await assert.rejects(r.send(A), /equal/)
   r.tags['sha-' + B] = A
   await assert.rejects(r.send(B), /Wrong SHA/)
+})
+
+test('false MANIFEST_UNKNOWN cannot roll latest back or replace a SHA tag', async () => {
+  for (const hidden of ['latest', 'sha-' + A]) {
+    const r = registry()
+    await r.send(A)
+    await r.send(B)
+    r.hidden = hidden
+    r.writes.length = 0
+    await assert.rejects(r.send(A), /404|absence/)
+    assert.deepEqual(r.writes, [])
+    assert.equal(r.tags.latest, B)
+  }
 })
