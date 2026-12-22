@@ -59,3 +59,11 @@ A stale successful read or a late PUT can still roll back `latest`.
   exclusive access. Verify the digest on readback. If provenance or settlement
   is unclear, stay paused. Once reconciled, resume and rerun the affected
   new workflow if needed. It reuses the verified SHA image.
+
+## Dependency coverage
+
+GitHub’s dependency graph lists Go modules, GitHub Actions and the npm release
+tooling, but not the Dockerfile base images. Check Renovate’s Dependency
+Dashboard for both image lookups and review upstream security notices for
+[Go](https://go.dev/security/) and [Distroless](https://github.com/GoogleContainerTools/distroless/security).
+Do not rely on Dependabot alerts for these images.
